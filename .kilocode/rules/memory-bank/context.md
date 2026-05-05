@@ -1,87 +1,82 @@
-# Active Context: Next.js Starter Template
+# Active Context: EKS Sizing Calculator
 
 ## Current State
 
-**Template Status**: ✅ Ready for development
+**Project Status**: ✅ MVP complete, ready to run with `docker compose up -d`
 
-The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
+The Next.js starter template was replaced with a production-ready MVP for an
+EKS Sizing Calculator. The app calculates Kubernetes/EKS resource requirements
+for grouped microservice workloads and estimates the required EC2 nodes for a
+chosen instance type.
+
+## Stack
+
+- **Frontend**: React 18 + Vite + TypeScript + react-router-dom (port 3000)
+- **Backend**: FastAPI + SQLAlchemy 2 + Pydantic v2 (port 8000)
+- **Database**: PostgreSQL 16 (port 5432)
+- **Containerization**: Docker + docker-compose
 
 ## Recently Completed
 
-- [x] Base Next.js 16 setup with App Router
-- [x] TypeScript configuration with strict mode
-- [x] Tailwind CSS 4 integration
-- [x] ESLint configuration
-- [x] Memory bank documentation
-- [x] Recipe system for common features
+- [x] Removed Next.js template files
+- [x] FastAPI backend with full REST API:
+  - `/api/component-types` (CRUD, deletion blocked when in use)
+  - `/api/instance-types` (CRUD, deletion blocked when in use)
+  - `/api/quotes` (list, get, create, delete, duplicate, export-csv)
+  - `/api/calculate` (live preview without persisting)
+- [x] SQLAlchemy ORM models with snapshot fields on quotes/quote_items
+- [x] Pydantic v2 schemas with non-negative validation
+- [x] Authoritative calculation engine (`calculate_totals`) verified against
+      the exact sample-quote expected values (132 pods / 105.6 vCPU /
+      158.4 GB / 2640 GB / 14 nodes / CPU-bound / $3360)
+- [x] Seed routine: 3 component types, 4 instance types, 1 sample quote
+- [x] Database wait-for-ready loop on backend startup
+- [x] React frontend with five pages: Dashboard, New Quote, Quote Details,
+      Component Types, Instance Types
+- [x] Live calculation in New Quote (debounced backend call)
+- [x] CSV export for saved quotes
+- [x] Docker Compose with health-checked Postgres dependency
+- [x] README with architecture, formulas, sample quote, cURL examples
 
-## Current Structure
+## Project Layout
 
-| File/Directory | Purpose | Status |
-|----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
-| `src/app/layout.tsx` | Root layout | ✅ Ready |
-| `src/app/globals.css` | Global styles | ✅ Ready |
-| `.kilocode/` | AI context & recipes | ✅ Ready |
-
-## Current Focus
-
-The template is ready. Next steps depend on user requirements:
-
-1. What type of application to build
-2. What features are needed
-3. Design/branding preferences
-
-## Quick Start Guide
-
-### To add a new page:
-
-Create a file at `src/app/[route]/page.tsx`:
-```tsx
-export default function NewPage() {
-  return <div>New page content</div>;
-}
+```
+backend/   FastAPI service (Dockerfile, requirements.txt, app/)
+frontend/  React + Vite SPA (Dockerfile, package.json, src/)
+docker-compose.yml
+README.md
 ```
 
-### To add components:
+## Default URLs
 
-Create `src/components/` directory and add components:
-```tsx
-// src/components/ui/Button.tsx
-export function Button({ children }: { children: React.ReactNode }) {
-  return <button className="px-4 py-2 bg-blue-600 text-white rounded">{children}</button>;
-}
-```
+| Service     | URL                              |
+| ----------- | -------------------------------- |
+| Frontend    | http://localhost:3000            |
+| Backend API | http://localhost:8000            |
+| Swagger UI  | http://localhost:8000/docs       |
+| Postgres    | localhost:5432 (eks_sizing/postgres/postgres) |
 
-### To add a database:
+## Run / Stop / Reset
 
-Follow `.kilocode/recipes/add-database.md`
+- Run:   `docker compose up -d`
+- Stop:  `docker compose down`
+- Reset: `docker compose down -v && docker compose up -d`
 
-### To add API routes:
+## Key Design Points
 
-Create `src/app/api/[route]/route.ts`:
-```tsx
-import { NextResponse } from "next/server";
-
-export async function GET() {
-  return NextResponse.json({ message: "Hello" });
-}
-```
-
-## Available Recipes
-
-| Recipe | File | Use Case |
-|--------|------|----------|
-| Add Database | `.kilocode/recipes/add-database.md` | Data persistence with Drizzle + SQLite |
-
-## Pending Improvements
-
-- [ ] Add more recipes (auth, email, etc.)
-- [ ] Add example components
-- [ ] Add testing setup recipe
+- **Backend is the source of truth** — frontend calls `/api/calculate` for
+  live previews; saving uses backend-computed totals.
+- **Snapshots** — instance and component-type names/specs are copied onto
+  quotes and quote_items so historical quotes don't change when catalogs
+  are edited later.
+- **Storage is displayed but never used for node count** — node sizing is
+  CPU + memory only, with `ceil`.
+- **No authentication** (per MVP scope).
+- **Deletion guards** — component types and instance types cannot be deleted
+  while referenced by saved quotes.
 
 ## Session History
 
-| Date | Changes |
-|------|---------|
-| Initial | Template created with base setup |
+| Date       | Changes                                                         |
+| ---------- | --------------------------------------------------------------- |
+| 2026-05-05 | Replaced Next.js template with full EKS Sizing Calculator MVP   |
